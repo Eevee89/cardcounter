@@ -1,0 +1,44 @@
+html,
+body,
+#app,
+ion-app {
+    background: var(--ion-color-primary) var(--app-bg-mosaic) center / cover no-repeat fixed;
+}
+
+ion-menu ion-content {
+    --background: #5555ff var(--app-bg-mosaic) center / cover no-repeat fixed;
+}
+
+ion-content,
+ion-header,
+ion-toolbar,
+ion-footer,
+ion-tab-bar {
+    --background: transparent;
+}
+
+ion-menu ion-list,
+ion-menu ion-item,
+.list-md,
+.list-ios {
+    background: transparent;
+    --background: transparent;
+}
+
+ion-card {
+    --background: rgba(20, 20, 90, 0.45);
+    backdrop-filter: blur(8px);
+}
+
+ion-header,
+ion-footer {
+    box-shadow: none;
+    --box-shadow: none;
+}
+
+ion-header.header-md,
+ion-header.header-ios,
+ion-footer.footer-md,
+ion-footer.footer-ios {
+    box-shadow: none;
+}

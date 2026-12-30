@@ -4,11 +4,15 @@ import type { RouteRecordRaw } from 'vue-router';
 const routes: RouteRecordRaw[] = [
   {
     path: '',
-    redirect: '/incremental',
+    redirect: '/incremental-counter',
   },
   {
-    path: '/incremental',
-    component: () => import('../views/classic/Incremental.vue'),
+    path: '/incremental-counter',
+    component: () => import('../views/classic/IncrementalCounter.vue'),
+  },
+  {
+    path: '/free-counter',
+    component: () => import('../views/classic/FreeCounter.vue'),
   },
 ];
 

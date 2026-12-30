@@ -27,10 +27,17 @@
             <ion-icon slot="icon-only" :icon="trashOutline" aria-hidden="true"></ion-icon>
         </ion-button>
     </div>
-    <div class="pill-group">
-        <ion-button fill="clear" aria-label="Moins" @click="playersStore.decrementScore(props.playerIdx, props.increment)">
+
+    <div class="pill-group" :class="{ 'is-free-input': !hasIncrement }">
+        <ion-button
+            v-if="hasIncrement"
+            fill="clear"
+            aria-label="Moins"
+            @click="playersStore.decrementScore(props.playerIdx, props.increment)"
+        >
             <ion-icon slot="icon-only" :icon="remove"></ion-icon>
         </ion-button>
+
         <ion-input
             :id="`player-name-${props.playerIdx}`"
             type="number"
@@ -40,7 +47,13 @@
             class="pill-group-input"
             @ionChange="onScoreChange"
         />
-        <ion-button fill="clear" aria-label="Plus" @click="playersStore.incrementScore(props.playerIdx, props.increment)">
+
+        <ion-button
+            v-if="hasIncrement"
+            fill="clear"
+            aria-label="Plus"
+            @click="playersStore.incrementScore(props.playerIdx, props.increment)"
+        >
             <ion-icon slot="icon-only" :icon="add"></ion-icon>
         </ion-button>
     </div>
@@ -72,6 +85,7 @@ const props = defineProps({
 const playersStore = usePlayersStore();
 const playerRef = computed(() => playersStore.players[props.playerIdx]);
 const rank = computed(() => playerRef.value?.rank ?? 0);
+const hasIncrement = computed(() => props.increment > 0);
 
 function onScoreChange(event: InputCustomEvent) {
     const raw = event.detail.value;
@@ -181,12 +195,17 @@ ion-input {
 .pill-group {
     display: flex;
     align-items: center;
+    min-height: 44px;
     background: rgba(17, 19, 43, 0.55);
     border: 1.5px solid rgba(124, 232, 255, 0.25);
     border-radius: 9999px;
     backdrop-filter: blur(8px);
     padding: 2px 6px;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, padding 0.18s ease;
+}
+
+.pill-group.is-free-input {
+    padding: 2px 18px;
 }
 
 .pill-group-input {
@@ -197,9 +216,15 @@ ion-input {
     --placeholder-color: rgba(255, 255, 255, 0.55);
     --padding-start: 0;
     --padding-end: 0;
+    --padding-top: 8px;
+    --padding-bottom: 8px;
     --highlight-color-focused: transparent;
     --highlight-height: 0;
     text-align: center;
+}
+
+.pill-group.is-free-input .pill-group-input::part(native) {
+    padding-inline: 6px;
 }
 
 .pill-group-input::part(native) {

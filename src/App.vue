@@ -70,21 +70,21 @@ const selectedIndex = ref(0);
 const classicCounters = [
   {
     title: 'Incrémental',
-    url: '/incrémental',
-    icon: '/assets/icons/incremental.svg'
+    url: '/incremental-counter',
+    icon: '/assets/icons/incremental-counter.svg'
   },
   {
     title: 'Libre',
-    url: '/custom',
-    icon: '/assets/icons/custom.svg'
+    url: '/free-counter',
+    icon: '/assets/icons/free-counter.svg'
   },
 ];
 
 const specificCounters = [
   {
     title: 'Tarot',
-    url: '/tarot',
-    icon: '/assets/icons/tarot.svg'
+    url: '/tarot-counter',
+    icon: '/assets/icons/tarot-counter.svg'
   },
 ];
 </script>

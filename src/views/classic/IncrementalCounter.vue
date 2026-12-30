@@ -35,6 +35,7 @@
                 v-model="increment"
                 label="Commentaire"
                 type="number"
+                min="0"
                 placeholder="Modifier l'incrément..."
             />
 
@@ -109,7 +110,7 @@ function confirm() {
     isOpen.value = false;
 
     playersStore.updateRankingStrategy(selectedStrategy.value === 'lower' ? 'LOWER' : 'GREATER');
-    increment.value = tmpIncrement.value;
+    increment.value = tmpIncrement.value > 0 ? tmpIncrement.value : 0;
 }
 
 </script>

@@ -1,5 +1,6 @@
 export default interface Player {
     username: string,
     score: number,
-    rank: number
+    rank: number,
+    history: number[]
 }

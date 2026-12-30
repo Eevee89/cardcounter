@@ -34,6 +34,7 @@
             fill="clear"
             aria-label="Moins"
             @click="playersStore.decrementScore(props.playerIdx, props.increment)"
+            :disabled="props.disabled"
         >
             <ion-icon slot="icon-only" :icon="remove"></ion-icon>
         </ion-button>
@@ -42,10 +43,14 @@
             :id="`player-name-${props.playerIdx}`"
             type="number"
             inputmode="numeric"
+            autocomplete="off"
+            :autocorrect="false"
+            :spellcheck="false"
             placeholder="0"
             :value="playerRef?.score ?? 0"
             class="pill-group-input"
             @ionChange="onScoreChange"
+            :disabled="props.disabled"
         />
 
         <ion-button
@@ -53,10 +58,15 @@
             fill="clear"
             aria-label="Plus"
             @click="playersStore.incrementScore(props.playerIdx, props.increment)"
+            :disabled="props.disabled"
         >
             <ion-icon slot="icon-only" :icon="add"></ion-icon>
         </ion-button>
     </div>
+
+    <span class="pill-helper">
+        Précédent : {{ previousScore }}
+    </span>
 </div>
 </template>
 
@@ -80,12 +90,25 @@ const props = defineProps({
         type: Number,
         default: 0
     },
+    disabled: {
+        type: Boolean,
+        default: false
+    },
 });
 
 const playersStore = usePlayersStore();
 const playerRef = computed(() => playersStore.players[props.playerIdx]);
 const rank = computed(() => playerRef.value?.rank ?? 0);
 const hasIncrement = computed(() => props.increment > 0);
+
+const previousScore = computed(() => {
+    const history = playerRef.value?.history;
+    if (!history || history.length === 0) {
+        return 0;
+    }
+
+    return history.length ? history[history.length - 1] : '--';
+});
 
 function onScoreChange(event: InputCustomEvent) {
     const raw = event.detail.value;
@@ -234,5 +257,13 @@ ion-input {
 .pill-group:focus-within {
     border-color: var(--ion-color-primary, #7ce8ff);
     box-shadow: 0 0 0 3px rgba(124, 232, 255, 0.2);
+}
+
+.pill-helper {
+    padding-inline-start: 14px;
+    font-size: 0.74rem;
+    line-height: 1.2;
+    color: rgba(255, 255, 255, 0.65);
+    font-variant-numeric: tabular-nums;
 }
 </style>

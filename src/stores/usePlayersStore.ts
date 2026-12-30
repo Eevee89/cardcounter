@@ -32,10 +32,12 @@ export const usePlayersStore = defineStore('theme', () => {
             return;
         }
 
+        const currentRounds = players.value[0]?.history.length ?? 1;
         players.value.push({
             username,
             score: 0,
-            rank: 0
+            rank: 0,
+            history: Array(currentRounds).fill(0)
         });
     }
 
@@ -46,14 +48,14 @@ export const usePlayersStore = defineStore('theme', () => {
             cssClass: 'mosaic-alert',
             buttons: [
                 { text: "Annuler", role: 'cancel' },
-                { text: "Supprimer", role: 'confirm' }
+                { text: "Supprimer", role: 'destructive' }
             ],
         });
 
         await alert.present();
         const { data, role } = await alert.onDidDismiss();
 
-        if (role !== 'confirm') {
+        if (role !== 'destructive') {
             return;
         }
 
@@ -94,6 +96,46 @@ export const usePlayersStore = defineStore('theme', () => {
         }
     }
 
+    const endRound = async () => {
+        const alert = await alertController.create({
+            header: "Finir la manche ?",
+            subHeader: "Action réversible",
+            message: "Les scores seront ajoutés à l'historique de la partie. Vous pourrez toujours supprimer la manche.",
+            cssClass: 'mosaic-alert',
+            buttons: [
+                { text: "Annuler", role: 'cancel' },
+                { text: "Finir", role: 'confirm' }
+            ],
+        });
+
+        await alert.present();
+        const { data, role } = await alert.onDidDismiss();
+
+        if (role !== 'confirm') {
+            return false;
+        }
+
+        for (const player of players.value) {
+            player.history.push(player.score);
+        }
+
+        rerankPlayers();
+        return true;
+    }
+
+    const removeRound = async (roundIndex: number) => {
+        if (roundIndex <= 0) return;
+
+        for (const player of players.value) {
+            if (player.history && roundIndex < player.history.length) {
+                player.history.splice(roundIndex, 1);
+                player.score = player.history[player.history.length - 1] ?? 0;
+            }
+        }
+
+        rerankPlayers();
+    }
+
     return {
         players,
         rankingStrategy,
@@ -102,6 +144,8 @@ export const usePlayersStore = defineStore('theme', () => {
         removePlayer,
         updateScore,
         incrementScore,
-        decrementScore
+        decrementScore,
+        endRound,
+        removeRound
     };
 });

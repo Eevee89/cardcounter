@@ -25,6 +25,7 @@
     "@capacitor/status-bar": "9.0.4",
     "@ionic/vue": "^9.0.0",
     "@ionic/vue-router": "^9.0.0",
+    "chart.js": "^4.6.4",
     "ionicons": "^8.1.0",
     "pinia": "^4.1.1",
     "vue": "^3.5.0",

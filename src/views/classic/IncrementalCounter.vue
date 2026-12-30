@@ -5,8 +5,11 @@
             <ion-buttons slot="start">
                 <ion-menu-button color="primary"></ion-menu-button>
             </ion-buttons>
-            <ion-title color="light">Compteur incrémental</ion-title>
+            <ion-title color="light">Compteur incr.</ion-title>
             <ion-buttons slot="end">
+                <ion-button color="secondary" router-direction="forward" :router-link="'/chart'">
+                    <ion-icon slot="icon-only" :icon="barChartOutline"></ion-icon>
+                </ion-button>
                 <ion-button color="secondary" @click="isOpen = true">
                     <ion-icon slot="icon-only" :icon="settingsOutline"></ion-icon>
                 </ion-button>
@@ -17,32 +20,46 @@
     <ion-content :fullscreen="true">
         <ion-row class="ion-justify-content-center">
             <ion-col size="10" class="ion-text-center">
-                <player-pill v-for="(p, i) in playersStore.players" :key="i" :player-idx="i" :increment="increment"></player-pill>
-                <ion-button class="ion-margin-top" fill="outline" shape="round"  @click="addPlayer" color="secondary">Ajouter un joueur</ion-button>
+                <player-pill v-for="(p, i) in playersStore.players" :key="i" :player-idx="i" :increment="increment" :disabled="!isRoundActive"></player-pill>
+                
+                <ion-button v-if="!isRoundActive" class="ion-margin-top" fill="outline" shape="round"  @click="addPlayer" color="primary">Ajouter un joueur</ion-button>
+
+                <ion-row v-if="playersStore.players.length">
+                    <ion-col v-if="!isRoundActive">
+                        <ion-button class="ion-margin-top" fill="outline" shape="round" @click="isRoundActive = true" color="secondary">Nouvelle manche</ion-button>
+                    </ion-col>
+                    <ion-col v-if="isRoundActive">
+                        <ion-button class="ion-margin-top" fill="outline" shape="round" @click="endRound" color="secondary">Fin de la manche</ion-button>
+                    </ion-col>
+                </ion-row>
             </ion-col>
         </ion-row>
 
         <ion-modal :is-open="isOpen" class="alert-like-modal" @didDismiss="isOpen = false">
             <div class="wrapper">
-            <h3>Modifier</h3>
+                <h3>Paramètres du compteur</h3>
 
-            <ion-select v-model="selectedStrategy" label="Fruit" interface="alert">
-                <ion-select-option value="lower">Plus petit gagne</ion-select-option>
-                <ion-select-option value="greater">Plus grand gagne</ion-select-option>
-            </ion-select>
+                <ion-select v-model="selectedStrategy" label="Stratégie" interface="alert">
+                    <ion-select-option value="lower">Plus petit gagne</ion-select-option>
+                    <ion-select-option value="greater">Plus grand gagne</ion-select-option>
+                </ion-select>
 
-            <ion-input
-                v-model="increment"
-                label="Commentaire"
-                type="number"
-                min="0"
-                placeholder="Modifier l'incrément..."
-            />
+                <ion-input
+                    v-model="increment"
+                    label="Incrément"
+                    type="number"
+                    inputmode="numeric"
+                    autocomplete="off"
+                    :autocorrect="false"
+                    :spellcheck="false"
+                    min="0"
+                    placeholder="Modifier l'incrément..."
+                />
 
-            <div class="actions">
-                <ion-button fill="clear" @click="isOpen = false">Annuler</ion-button>
-                <ion-button fill="clear" @click="confirm">OK</ion-button>
-            </div>
+                <div class="actions">
+                    <ion-button fill="clear" @click="isOpen = false">Annuler</ion-button>
+                    <ion-button fill="clear" @click="confirm">OK</ion-button>
+                </div>
             </div>
         </ion-modal>
     </ion-content>
@@ -71,10 +88,14 @@ import {
 } from '@ionic/vue';
 import { alertController } from '@ionic/vue';
 import { ref, computed } from 'vue';
-import { settingsOutline } from 'ionicons/icons';
+import { barChartOutline, settingsOutline } from 'ionicons/icons';
 
 const playersStore = usePlayersStore();
-const increment = ref(0);
+const increment = ref(1);
+const isRoundActive = ref(false);
+const isOpen = ref(false);
+const selectedStrategy = ref(playersStore.rankingStrategy.toLowerCase());
+const tmpIncrement = computed(() => increment.value);
 
 const addPlayer = async () => {
     const alert = await alertController.create({
@@ -85,6 +106,7 @@ const addPlayer = async () => {
             name: 'username',
             attributes: {
                 maxlength: 28,
+                autocomplete: false
             },
             type: 'text'
         }],
@@ -102,17 +124,19 @@ const addPlayer = async () => {
     }
 }
 
-const isOpen = ref(false);
-const selectedStrategy = ref(playersStore.rankingStrategy.toLowerCase());
-const tmpIncrement = computed(() => increment.value);
-
-function confirm() {
+const confirm = () => {
     isOpen.value = false;
 
     playersStore.updateRankingStrategy(selectedStrategy.value === 'lower' ? 'LOWER' : 'GREATER');
     increment.value = tmpIncrement.value > 0 ? tmpIncrement.value : 0;
 }
 
+const endRound = async () => {
+    const result = await playersStore.endRound();
+    if (result) {
+        isRoundActive.value = false;
+    }
+}
 </script>
 
 <style scoped>

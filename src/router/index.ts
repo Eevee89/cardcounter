@@ -14,6 +14,10 @@ const routes: RouteRecordRaw[] = [
     path: '/free-counter',
     component: () => import('../views/classic/FreeCounter.vue'),
   },
+  {
+    path: '/chart',
+    component: () => import('../views/Chart.vue'),
+  },
 ];
 
 const router = createRouter({

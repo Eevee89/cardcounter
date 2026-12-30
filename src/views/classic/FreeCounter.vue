@@ -7,6 +7,9 @@
             </ion-buttons>
             <ion-title color="light">Compteur libre</ion-title>
             <ion-buttons slot="end">
+                <ion-button color="secondary" router-direction="forward" :router-link="'/chart'">
+                    <ion-icon slot="icon-only" :icon="barChartOutline"></ion-icon>
+                </ion-button>
                 <ion-button color="secondary" @click="isOpen = true">
                     <ion-icon slot="icon-only" :icon="settingsOutline"></ion-icon>
                 </ion-button>
@@ -17,16 +20,26 @@
     <ion-content :fullscreen="true">
         <ion-row class="ion-justify-content-center">
             <ion-col size="10" class="ion-text-center">
-                <player-pill v-for="(p, i) in playersStore.players" :key="i" :player-idx="i" :increment="0"></player-pill>
-                <ion-button class="ion-margin-top" fill="outline" shape="round"  @click="addPlayer" color="secondary">Ajouter un joueur</ion-button>
+                <player-pill v-for="(p, i) in playersStore.players" :key="i" :player-idx="i" :disabled="!isRoundActive"></player-pill>
+                
+                <ion-button class="ion-margin-top" fill="outline" shape="round"  @click="addPlayer" color="primary">Ajouter un joueur</ion-button>
+
+                <ion-row v-if="playersStore.players.length">
+                    <ion-col v-if="!isRoundActive">
+                        <ion-button class="ion-margin-top" fill="outline" shape="round" @click="isRoundActive = true" color="secondary">Nouvelle manche</ion-button>
+                    </ion-col>
+                    <ion-col v-if="isRoundActive">
+                        <ion-button class="ion-margin-top" fill="outline" shape="round" @click="endRound" color="secondary">Fin de la manche</ion-button>
+                    </ion-col>
+                </ion-row>
             </ion-col>
         </ion-row>
 
         <ion-modal :is-open="isOpen" class="alert-like-modal" @didDismiss="isOpen = false">
             <div class="wrapper">
-            <h3>Modifier</h3>
+            <h3>Paramètres du compteur</h3>
 
-            <ion-select v-model="selectedStrategy" label="Fruit" interface="alert">
+            <ion-select v-model="selectedStrategy" label="Stratégie" interface="alert">
                 <ion-select-option value="lower">Plus petit gagne</ion-select-option>
                 <ion-select-option value="greater">Plus grand gagne</ion-select-option>
             </ion-select>
@@ -62,9 +75,10 @@ import {
 } from '@ionic/vue';
 import { alertController } from '@ionic/vue';
 import { ref } from 'vue';
-import { settingsOutline } from 'ionicons/icons';
+import { barChartOutline, settingsOutline } from 'ionicons/icons';
 
 const playersStore = usePlayersStore();
+const isRoundActive = ref(false);
 
 const addPlayer = async () => {
     const alert = await alertController.create({
@@ -95,12 +109,18 @@ const addPlayer = async () => {
 const isOpen = ref(false);
 const selectedStrategy = ref(playersStore.rankingStrategy.toLowerCase());
 
-function confirm() {
+const confirm = () => {
     isOpen.value = false;
 
     playersStore.updateRankingStrategy(selectedStrategy.value === 'lower' ? 'LOWER' : 'GREATER');
 }
 
+const endRound = async () => {
+    const result = await playersStore.endRound();
+    if (result) {
+        isRoundActive.value = false;
+    }
+}
 </script>
 
 <style scoped>

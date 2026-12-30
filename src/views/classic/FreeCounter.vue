@@ -7,6 +7,9 @@
             </ion-buttons>
             <ion-title color="light">Compteur libre</ion-title>
             <ion-buttons slot="end">
+                <ion-button v-if="playersStore.currentGameId" color="secondary" @click="finishGame">
+                    <ion-icon slot="icon-only" :icon="flagOutline"></ion-icon>
+                </ion-button>
                 <ion-button color="secondary" router-direction="forward" :router-link="'/chart'">
                     <ion-icon slot="icon-only" :icon="barChartOutline"></ion-icon>
                 </ion-button>
@@ -75,7 +78,7 @@ import {
 } from '@ionic/vue';
 import { alertController } from '@ionic/vue';
 import { ref } from 'vue';
-import { barChartOutline, settingsOutline } from 'ionicons/icons';
+import { barChartOutline, flagOutline, settingsOutline } from 'ionicons/icons';
 
 const playersStore = usePlayersStore();
 const isRoundActive = ref(false);
@@ -120,6 +123,32 @@ const endRound = async () => {
     if (result) {
         isRoundActive.value = false;
     }
+}
+
+const finishGame = async () => {
+    const alert = await alertController.create({
+        header: 'Finir la partie en cours ?',
+        subHeader: "Action irréversible",
+        cssClass: 'mosaic-alert',
+        buttons: [
+            { text: 'Annuler', role: 'cancel' },
+            {
+                text: 'Finir',
+                role: 'confirm',
+                handler: async () => {
+                    await playersStore.finishCurrentGame();
+
+                    playersStore.startNewGame({
+                        mode: 'free',
+                        increment: 0,
+                        usernames: playersStore.players.map((p) => p.username)
+                    });
+                },
+            },
+        ],
+    });
+
+    await alert.present();
 }
 </script>
 

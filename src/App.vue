@@ -9,16 +9,16 @@
 
             <ion-menu-toggle :auto-hide="false" v-for="(p, i) in classicCounters" :key="i">
               <ion-item
-                @click="selectedIndex = i"
+                @click="routerStore.selectedIndex = i"
                 router-direction="root"
                 :router-link="p.url"
                 lines="none"
                 :detail="false"
                 class="hydrated"
-                :class="{ selected: selectedIndex === i }"
+                :class="{ selected: routerStore.isSelected(i) }"
               >
-                <ion-icon aria-hidden="true" slot="start" :src="p.icon" :color="selectedIndex === i ? 'primary' : 'secondary'"></ion-icon>
-                <ion-label :color="selectedIndex === i ? 'primary' : 'light'">{{ p.title }}</ion-label>
+                <ion-icon aria-hidden="true" slot="start" :src="p.icon" :color="routerStore.isSelected(i) ? 'primary' : 'secondary'"></ion-icon>
+                <ion-label :color="routerStore.isSelected(i) ? 'primary' : 'light'">{{ p.title }}</ion-label>
               </ion-item>
             </ion-menu-toggle>
           </ion-list>
@@ -28,19 +28,33 @@
 
             <ion-menu-toggle :auto-hide="false" v-for="(p, i) in specificCounters" :key="i+classicCounters.length">
               <ion-item
-                @click="selectedIndex = i+classicCounters.length"
+                @click="routerStore.selectedIndex = i+classicCounters.length"
                 router-direction="root"
                 :router-link="p.url"
                 lines="none"
                 :detail="false"
                 class="hydrated"
-                :class="{ selected: selectedIndex === i+classicCounters.length }"
+                :class="{ selected: routerStore.isSelected(i + classicCounters.length) }"
               >
-                <ion-icon aria-hidden="true" slot="start" :src="p.icon" :color="selectedIndex === i+classicCounters.length ? 'primary' : 'secondary'"></ion-icon>
-                <ion-label :color="selectedIndex === i+classicCounters.length ? 'primary' : 'light'">{{ p.title }}</ion-label>
+                <ion-icon aria-hidden="true" slot="start" :src="p.icon" :color="routerStore.isSelected(i + classicCounters.length) ? 'primary' : 'secondary'"></ion-icon>
+                <ion-label :color="routerStore.isSelected(i + classicCounters.length) ? 'primary' : 'light'">{{ p.title }}</ion-label>
               </ion-item>
             </ion-menu-toggle>
           </ion-list>
+          <ion-menu-toggle :auto-hide="false" :key="9999">
+              <ion-item
+                @click="routerStore.selectedIndex = 9999"
+                router-direction="root"
+                :router-link="'/games'"
+                lines="none"
+                :detail="false"
+                class="hydrated"
+                :class="{ selected: routerStore.isSelected(9999) }"
+              >
+                <ion-icon aria-hidden="true" slot="start" :icon="albumsOutline" :color="routerStore.isSelected(9999) ? 'primary' : 'secondary'"></ion-icon>
+                <ion-label :color="routerStore.isSelected(9999) ? 'primary' : 'light'">Parties sauvegardées</ion-label>
+              </ion-item>
+            </ion-menu-toggle>
         </ion-content>
       </ion-menu>
       <ion-router-outlet id="main-content"></ion-router-outlet>
@@ -64,9 +78,14 @@ import {
   IonSplitPane,
   IonText
 } from '@ionic/vue';
-import { ref } from 'vue';
+import { onBeforeUnmount, onMounted } from 'vue';
+import { App } from '@capacitor/app';
+import type { PluginListenerHandle } from '@capacitor/core';
+import { usePlayersStore } from '@/stores/usePlayersStore';
+import { getLatestActiveGame } from '@/db/GameRepository';
+import { albumsOutline } from 'ionicons/icons';
+import { useRouterStore } from './stores/useRouterStore';
 
-const selectedIndex = ref(0);
 const classicCounters = [
   {
     title: 'Incrémental',
@@ -87,6 +106,47 @@ const specificCounters = [
     icon: '/assets/icons/tarot-counter.svg'
   },
 ];
+
+const playersStore = usePlayersStore();
+const routerStore = useRouterStore();
+
+let appStateListener: PluginListenerHandle | null = null;
+
+const flushSave = () => {
+    if (!playersStore.currentGameId) return;
+    void playersStore.persistNow('active');
+};
+
+const handleVisibilityChange = () => {
+    if (document.visibilityState === 'hidden') {
+        flushSave();
+    }
+};
+
+onMounted(async () => {
+  if (!playersStore.currentGameId) {
+    const latest = await getLatestActiveGame();
+    if (latest) {
+      await playersStore.loadGame(latest.id);
+      await routerStore.switchMenu(latest.mode);
+    }
+  }
+
+  appStateListener = await App.addListener('appStateChange', ({ isActive }) => {
+      if (!isActive) {
+          flushSave();
+      }
+  });
+
+  document.addEventListener('visibilitychange', handleVisibilityChange);
+  window.addEventListener('pagehide', flushSave);
+});
+
+onBeforeUnmount(() => {
+    void appStateListener?.remove();
+    document.removeEventListener('visibilitychange', handleVisibilityChange);
+    window.removeEventListener('pagehide', flushSave);
+});
 </script>
 
 <style scoped>
@@ -110,7 +170,8 @@ ion-menu.md ion-note {
   padding-left: 10px;
 }
 
-ion-menu.md ion-list#classic-list {
+ion-menu.md ion-list#classic-list,
+ion-menu.md ion-list#specific-list {
   border-bottom: 1px solid var(--ion-background-color-step-150, #d7d8da);
 }
 

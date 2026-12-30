@@ -4,11 +4,11 @@ import type { RouteRecordRaw } from 'vue-router';
 const routes: RouteRecordRaw[] = [
   {
     path: '',
-    redirect: '/folder/Inbox',
+    redirect: '/incremental',
   },
   {
-    path: '/folder/:id',
-    component: () => import('../views/FolderPage.vue'),
+    path: '/incremental',
+    component: () => import('../views/classic/Incremental.vue'),
   },
 ];
 

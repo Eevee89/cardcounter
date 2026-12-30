@@ -5,7 +5,9 @@ ion-app {
     background: var(--ion-color-primary) var(--app-bg-mosaic) center / cover no-repeat fixed;
 }
 
-ion-menu ion-content {
+ion-menu ion-content,
+ion-modal,
+ion-alert {
     --background: #5555ff var(--app-bg-mosaic) center / cover no-repeat fixed;
 }
 
@@ -15,6 +17,7 @@ ion-toolbar,
 ion-footer,
 ion-tab-bar {
     --background: transparent;
+    --color: var(--ion-color-light-contrast);
 }
 
 ion-menu ion-list,
@@ -41,4 +44,104 @@ ion-header.header-ios,
 ion-footer.footer-md,
 ion-footer.footer-ios {
     box-shadow: none;
+}
+
+ion-alert.mosaic-alert {
+    --backdrop-opacity: 0.6;
+}
+
+ion-alert.mosaic-alert .alert-wrapper {
+    background:
+        linear-gradient(rgba(17, 19, 43, 0.55), rgba(17, 19, 43, 0.55)),
+        #5555ff var(--app-bg-mosaic) center / cover no-repeat;
+    border: 1.5px solid rgba(124, 232, 255, 0.35);
+    border-radius: 20px;
+    box-shadow: 0 12px 32px rgba(10, 10, 40, 0.45);
+}
+
+ion-alert.mosaic-alert .alert-title,
+ion-alert.mosaic-alert .alert-sub-title,
+ion-alert.mosaic-alert .alert-message {
+    color: #ffffff;
+}
+
+ion-alert.mosaic-alert .alert-button {
+    color: var(--ion-color-primary, #7ce8ff);
+    font-weight: 600;
+}
+
+ion-alert.mosaic-alert .alert-button.alert-button-role-cancel {
+    color: rgba(255, 255, 255, 0.75);
+}
+
+ion-alert.mosaic-alert .alert-button.alert-button-role-destructive {
+    color: var(--ion-color-tertiary, #ffb86c);
+}
+
+ion-alert.mosaic-alert .alert-input {
+    color: #ffffff;
+    border-bottom-color: rgba(124, 232, 255, 0.45);
+}
+
+ion-modal.alert-like-modal {
+    --width: auto;
+    --min-width: 280px;
+    --max-width: min(90vw, 420px);
+    --height: auto;
+    --max-height: 85vh;
+    --border-radius: 20px;
+    --box-shadow: 0 18px 42px rgba(10, 10, 40, 0.45);
+    --backdrop-opacity: 0.6;
+    --background:
+        linear-gradient(rgba(17, 19, 43, 0.62), rgba(17, 19, 43, 0.62)),
+        #5555ff var(--app-bg-mosaic) center / cover no-repeat;
+}
+
+ion-modal.alert-like-modal .wrapper {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    color: #ffffff;
+}
+
+ion-modal.alert-like-modal::part(content) {
+    border: 1.5px solid rgba(124, 232, 255, 0.35);
+    overflow: hidden;
+}
+
+ion-modal.alert-like-modal .actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.pill-input {
+    --background: rgba(17, 19, 43, 0.55);
+    --color: #ffffff;
+    --placeholder-color: rgba(255, 255, 255, 0.6);
+    --placeholder-opacity: 1;
+
+    --border-radius: 9999px;
+    --padding-start: 20px;
+    --padding-end: 20px;
+    --padding-top: 12px;
+    --padding-bottom: 12px;
+    text-align: center;
+
+    border: 1.5px solid rgba(124, 232, 255, 0.25);
+    border-radius: 9999px;
+    backdrop-filter: blur(8px);
+
+    --highlight-color-focused: transparent;
+    --highlight-height: 0;
+
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.pill-input.has-focus {
+    border-color: var(--ion-color-primary, #7ce8ff);
+    box-shadow: 0 0 0 3px rgba(124, 232, 255, 0.2);
 }

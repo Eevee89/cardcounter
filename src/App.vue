@@ -3,11 +3,11 @@
     <ion-split-pane content-id="main-content">
       <ion-menu content-id="main-content" type="overlay">
         <ion-content>
-          <ion-list id="inbox-list">
-            <ion-list-header>Inbox</ion-list-header>
-            <ion-note>hi@ionicframework.com</ion-note>
+          <ion-list id="classic-list">
+            <ion-list-header><ion-text color="light">Compteurs classiques</ion-text></ion-list-header>
+            <ion-note></ion-note>
 
-            <ion-menu-toggle :auto-hide="false" v-for="(p, i) in appPages" :key="i">
+            <ion-menu-toggle :auto-hide="false" v-for="(p, i) in classicCounters" :key="i">
               <ion-item
                 @click="selectedIndex = i"
                 router-direction="root"
@@ -17,19 +17,29 @@
                 class="hydrated"
                 :class="{ selected: selectedIndex === i }"
               >
-                <ion-icon aria-hidden="true" slot="start" :ios="p.iosIcon" :md="p.mdIcon" :color="selectedIndex === i ? 'primary' : 'secondary'"></ion-icon>
-                <ion-label>{{ p.title }}</ion-label>
+                <ion-icon aria-hidden="true" slot="start" :src="p.icon" :color="selectedIndex === i ? 'primary' : 'secondary'"></ion-icon>
+                <ion-label :color="selectedIndex === i ? 'primary' : 'light'">{{ p.title }}</ion-label>
               </ion-item>
             </ion-menu-toggle>
           </ion-list>
+          <ion-list id="specific-list">
+            <ion-list-header><ion-text color="light">Compteurs spécifiques</ion-text></ion-list-header>
+            <ion-note></ion-note>
 
-          <ion-list id="labels-list">
-            <ion-list-header>Labels</ion-list-header>
-
-            <ion-item v-for="(label, index) in labels" lines="none" :key="index">
-              <ion-icon aria-hidden="true" slot="start" :ios="bookmarkOutline" :md="bookmarkSharp" color="secondary"></ion-icon>
-              <ion-label>{{ label }}</ion-label>
-            </ion-item>
+            <ion-menu-toggle :auto-hide="false" v-for="(p, i) in specificCounters" :key="i+classicCounters.length">
+              <ion-item
+                @click="selectedIndex = i+classicCounters.length"
+                router-direction="root"
+                :router-link="p.url"
+                lines="none"
+                :detail="false"
+                class="hydrated"
+                :class="{ selected: selectedIndex === i+classicCounters.length }"
+              >
+                <ion-icon aria-hidden="true" slot="start" :src="p.icon" :color="selectedIndex === i+classicCounters.length ? 'primary' : 'secondary'"></ion-icon>
+                <ion-label :color="selectedIndex === i+classicCounters.length ? 'primary' : 'light'">{{ p.title }}</ion-label>
+              </ion-item>
+            </ion-menu-toggle>
           </ion-list>
         </ion-content>
       </ion-menu>
@@ -52,70 +62,31 @@ import {
   IonNote,
   IonRouterOutlet,
   IonSplitPane,
+  IonText
 } from '@ionic/vue';
 import { ref } from 'vue';
-import {
-  archiveOutline,
-  archiveSharp,
-  bookmarkOutline,
-  bookmarkSharp,
-  heartOutline,
-  heartSharp,
-  mailOutline,
-  mailSharp,
-  paperPlaneOutline,
-  paperPlaneSharp,
-  trashOutline,
-  trashSharp,
-  warningOutline,
-  warningSharp,
-} from 'ionicons/icons';
 
 const selectedIndex = ref(0);
-const appPages = [
+const classicCounters = [
   {
-    title: 'Inbox',
-    url: '/folder/Inbox',
-    iosIcon: mailOutline,
-    mdIcon: mailSharp,
+    title: 'Incrémental',
+    url: '/incrémental',
+    icon: '/assets/icons/incremental.svg'
   },
   {
-    title: 'Outbox',
-    url: '/folder/Outbox',
-    iosIcon: paperPlaneOutline,
-    mdIcon: paperPlaneSharp,
-  },
-  {
-    title: 'Favorites',
-    url: '/folder/Favorites',
-    iosIcon: heartOutline,
-    mdIcon: heartSharp,
-  },
-  {
-    title: 'Archived',
-    url: '/folder/Archived',
-    iosIcon: archiveOutline,
-    mdIcon: archiveSharp,
-  },
-  {
-    title: 'Trash',
-    url: '/folder/Trash',
-    iosIcon: trashOutline,
-    mdIcon: trashSharp,
-  },
-  {
-    title: 'Spam',
-    url: '/folder/Spam',
-    iosIcon: warningOutline,
-    mdIcon: warningSharp,
+    title: 'Libre',
+    url: '/custom',
+    icon: '/assets/icons/custom.svg'
   },
 ];
-const labels = ['Family', 'Friends', 'Notes', 'Work', 'Travel', 'Reminders'];
 
-const path = window.location.pathname.split('folder/')[1];
-if (path !== undefined) {
-  selectedIndex.value = appPages.findIndex((page) => page.title.toLowerCase() === path.toLowerCase());
-}
+const specificCounters = [
+  {
+    title: 'Tarot',
+    url: '/tarot',
+    icon: '/assets/icons/tarot.svg'
+  },
+];
 </script>
 
 <style scoped>
@@ -139,25 +110,16 @@ ion-menu.md ion-note {
   padding-left: 10px;
 }
 
-ion-menu.md ion-list#inbox-list {
+ion-menu.md ion-list#classic-list {
   border-bottom: 1px solid var(--ion-background-color-step-150, #d7d8da);
 }
 
-ion-menu.md ion-list#inbox-list ion-list-header {
+ion-menu.md ion-list#classic-list ion-list-header,
+ion-menu.md ion-list#specific-list ion-list-header {
   font-size: 22px;
   font-weight: 600;
 
   min-height: 20px;
-}
-
-ion-menu.md ion-list#labels-list ion-list-header {
-  font-size: 16px;
-
-  margin-bottom: 18px;
-
-  color: #757575;
-
-  min-height: 26px;
 }
 
 ion-menu.md ion-item {
@@ -208,10 +170,6 @@ ion-menu.ios ion-item.selected ion-icon {
 ion-menu.ios ion-item ion-icon {
   font-size: 24px;
   color: #73849a;
-}
-
-ion-menu.ios ion-list#labels-list ion-list-header {
-  margin-bottom: 8px;
 }
 
 ion-menu.ios ion-list-header,

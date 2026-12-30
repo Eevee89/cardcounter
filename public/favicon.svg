@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <defs>
+    <linearGradient id="bgGlass" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1D224A" stop-opacity="0.96" />
+      <stop offset="100%" stop-color="#11132B" stop-opacity="0.98" />
+    </linearGradient>
+    <linearGradient id="rimCyan" x1="10" y1="8" x2="54" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7CE8FF" stop-opacity="0.9" />
+      <stop offset="55%" stop-color="#C792EA" stop-opacity="0.55" />
+      <stop offset="100%" stop-color="#FFB86C" stop-opacity="0.7" />
+    </linearGradient>
+  </defs>
+
+  
+  <rect x="6" y="6" width="52" height="52" rx="15" fill="url(#bgGlass)" stroke="url(#rimCyan)" stroke-width="3" />
+
+  
+  <path d="M16 14.5H40" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="2.5" stroke-linecap="round" />
+
+  
+  <path d="M22 18V30M16 24H28" stroke="#7CE8FF" stroke-width="4.2" stroke-linecap="round" />
+
+  
+  <line x1="17" y1="34" x2="47" y2="34" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="2" stroke-linecap="round" />
+
+  
+  <path d="M36 45H48" stroke="#FFB86C" stroke-width="4.2" stroke-linecap="round" />
+</svg>

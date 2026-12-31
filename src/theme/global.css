@@ -24,8 +24,8 @@ ion-menu ion-list,
 ion-menu ion-item,
 .list-md,
 .list-ios {
-    background: transparent;
-    --background: transparent;
+    background: transparent !important;
+    --background: transparent !important;
 }
 
 ion-card {

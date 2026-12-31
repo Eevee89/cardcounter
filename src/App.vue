@@ -35,6 +35,7 @@
                 :detail="false"
                 class="hydrated"
                 :class="{ selected: routerStore.isSelected(i + classicCounters.length) }"
+                :disabled="true"
               >
                 <ion-icon aria-hidden="true" slot="start" :src="p.icon" :color="routerStore.isSelected(i + classicCounters.length) ? 'primary' : 'secondary'"></ion-icon>
                 <ion-label :color="routerStore.isSelected(i + classicCounters.length) ? 'primary' : 'light'">{{ p.title }}</ion-label>
